@@ -174,7 +174,7 @@ it, how clean its boundary is, whether it has its own tests, and whether a separ
 would get it more review (most are security-sensitive). Extraction costs a release process
 and upkeep per project, so only pieces that pass the review move out.
 
-- [ ] Review the candidates and decide which to extract, which to keep in pratico, and in what order:
+- [x] Review the candidates and decide which to extract, which to keep in pratico, and in what order (2026-11-28): none extracted. Each is tied to the daemon (`APIError`, `JSON`, `Config`, `ImageService`) or to its VM stack, and a project of its own would cost a release process and upkeep for little outside use. The two cleanest pieces stay in the vendored fork, both on every container's path: the seccomp compiler (288 lines, only `ContainerizationError`; upstream's own is PR #593, open) and the Cloud Hypervisor `wait4` fix off the cooperative pool (upstream still blocks there). Offering them upstream is possible later, only with the owner's go-ahead to post:
   - Userspace switch and egress control (`Net/`, ~2,500 lines): L2 switch, NAT uplink, named flows, allowlists, threat feeds, ask mode
   - Guest BPF loader and flight recorder (`VminitdCore/BPFObject.swift`, `Recorder.swift`, `vm/bpf`, ~600 lines): loads CO-RE-free probes with no libbpf
   - Seccomp compiler (`ContainerizationOCI/LinuxSeccomp+BPF.swift`, ~250 lines): Docker and OCI profiles to classic BPF
@@ -184,7 +184,7 @@ and upkeep per project, so only pieces that pass the review move out.
   - MCP server for containers (`MCP*`, ~470 lines)
   - Reproducible kernel and init builds (`scripts/build-*.sh`, `vm/`)
   - The vendored containerization fork (`Vendor/containerization`)
-- [ ] For each one kept for extraction: its own package and tests, pratico depending on it by version, its own release with a proper tag
+- [x] For each one kept for extraction: its own package and tests, pratico depending on it by version, its own release with a proper tag (none kept, 2026-11-28)
 
 ## Won't do (decided 2026-11-20)
 
