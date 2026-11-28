@@ -799,7 +799,12 @@ echo '{"syscalls":[]}' > "$HOME_DIR/bad.json"
 expect_has "a profile without defaultAction is refused at create" "$(run --security-opt seccomp="$HOME_DIR/bad.json" alpine true)" "defaultAction"
 docker run -d --name e-logs alpine sh -c 'echo early; sleep 2; echo late; sleep 300' >/dev/null
 sleep 3
-cut=$(python3 -c 'import time; print(f"{time.time() - 1.5:.3f}")')
+# Halfway between the two lines' own timestamps: a cut from the wall clock depends on how
+# long `docker run -d` took to return.
+cut=$(docker logs -t e-logs | python3 -c '
+import sys, datetime
+t = [datetime.datetime.fromisoformat(l.split()[0].replace("Z", "+00:00")).timestamp() for l in sys.stdin]
+print(f"{(t[0] + t[1]) / 2:.3f}")')
 expect_eq "logs --since" "$(docker logs --since "$cut" e-logs)" "late"
 expect_eq "logs --until" "$(docker logs --until "$cut" e-logs)" "early"
 expect_eq "logs -f --until ends at until" "$(docker logs -f --until "$cut" e-logs)" "early"
