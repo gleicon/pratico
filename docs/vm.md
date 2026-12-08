@@ -14,7 +14,7 @@ vminitd ───────── guest init and agent: processes, exec, cp, s
 
 ## What a VM is made of
 
-- **Kernel**: Linux 6.18.63 (the latest LTS) for arm64, built by pratico; see
+- **Kernel**: Linux 6.18.67 (the latest LTS) for arm64, built by pratico; see
   [Kernel](#kernel). It ships inside the app, so the first `docker run` works offline.
 - **Init**: `vminitd`, built by pratico from apple/containerization's source; see
   [Init](#init). It is PID 1 and serves a gRPC agent

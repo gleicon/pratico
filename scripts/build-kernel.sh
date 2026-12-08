@@ -11,10 +11,10 @@ set -euo pipefail
 KARCH="${KARCH:-arm64}"
 case "$KARCH" in arm64|x86_64) ;; *) echo "kernel: KARCH is arm64 or x86_64" >&2; exit 2 ;; esac
 
-KERNEL_VERSION=6.18.63
-KERNEL_SHA256=81764a545072d160748beff4d9de2e7d95aa9f16e8261110288f067a2cc61d71  # kernel.org sha256sums.asc
+KERNEL_VERSION=6.18.67
+KERNEL_SHA256=5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c  # kernel.org sha256sums.asc
 KERNEL_URL="https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KERNEL_VERSION.tar.xz"
-KERNEL_DATE="2026-11-10 00:00:00 UTC"  # its release date, as the build's timestamp
+KERNEL_DATE="2026-12-06 00:00:00 UTC"  # its release date, as the build's timestamp
 BUILD_IMAGE=debian@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6  # trixie 13.7
 APT_SNAPSHOT=20261115T000000Z
 

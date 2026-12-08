@@ -17,8 +17,8 @@ ZLIB_URL="https://github.com/madler/zlib/releases/download/v$ZLIB_VERSION/zlib-$
 BZIP2_VERSION=1.0.8
 BZIP2_SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269  # sourceware.org/bzip2
 BZIP2_URL="https://sourceware.org/pub/bzip2/bzip2-$BZIP2_VERSION.tar.gz"
-XZ_VERSION=5.8.4
-XZ_SHA256=4ce24038fd4221e0d13bc1a2de7a4db56e90b92b3bf75321f6c14be73f65de4b  # GitHub release asset digest
+XZ_VERSION=5.8.5
+XZ_SHA256=753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2  # GitHub release asset digest
 XZ_URL="https://github.com/tukaani-project/xz/releases/download/v$XZ_VERSION/xz-$XZ_VERSION.tar.xz"
 LIBARCHIVE_VERSION=3.8.11
 LIBARCHIVE_SHA256=a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2  # GitHub release asset digest
@@ -26,12 +26,12 @@ LIBARCHIVE_URL="https://github.com/libarchive/libarchive/releases/download/v$LIB
 LIBSECCOMP_VERSION=2.6.2
 LIBSECCOMP_SHA256=6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42  # GitHub release asset digest
 LIBSECCOMP_URL="https://github.com/seccomp/libseccomp/releases/download/v$LIBSECCOMP_VERSION/libseccomp-$LIBSECCOMP_VERSION.tar.gz"
-# libcap-ng's 0.9 release tarballs are not on its own site (it stops at 0.8.5): this is the
+# libcap-ng's release tarballs since 0.9 are not on its own site (it stops at 0.8.5): this is the
 # maintainer's tarball as Fedora packages it, whose SHA-512 Fedora's reviewed dist-git records
 # (src.fedoraproject.org/rpms/libcap-ng, file "sources"), fetched from Fedora's archive.
-LIBCAPNG_VERSION=0.9.6
-LIBCAPNG_SHA512=d5d8ce10d0eba731010a8c520e9052f470e7da144e79341ba5492aab30f83cf358269c06d43274311e44cd26754b428a0c3625b461bac0985ae64af207ef042f
-LIBCAPNG_SHA256=0062c06062e7358610b09f48b61fc62bbd69d732209e40f8f30c75433f9925eb  # the same file
+LIBCAPNG_VERSION=1.0
+LIBCAPNG_SHA512=01c2a5dd1058af9d44663b0058d9f118f48b16a64edaad2327682a4140ef3927cf6e84ad53108ae5ce39052583de8880346264c8a3e09f8c15f872d4bbedc474
+LIBCAPNG_SHA256=c6d1d1bff16023846300bf73b6b06339a1c0753a9c0557500bc3d71e7764f865  # the same file
 LIBCAPNG_URL="https://src.fedoraproject.org/repo/pkgs/rpms/libcap-ng/libcap-ng-$LIBCAPNG_VERSION.tar.gz/sha512/$LIBCAPNG_SHA512/libcap-ng-$LIBCAPNG_VERSION.tar.gz"
 SWIFT_IMAGE=swift@sha256:1ba0416be43dc57ba6ff7d02114356cad1ab17364024b7669385e3fe41a224aa  # 6.3.3-noble, as scripts/linux-check.sh
 KERNEL_VERSION=$(sed -n 's/^KERNEL_VERSION=//p' "$(dirname "$0")/build-kernel.sh")
@@ -85,7 +85,7 @@ docker run --rm --cpus "${CPUS:-8}" --memory "${MEMORY:-6g}" \
     -e LIBSECCOMP="libseccomp-$LIBSECCOMP_VERSION" -e LIBCAPNG="libcap-ng-$LIBCAPNG_VERSION" \
     "$SWIFT_IMAGE" bash -euc '
         apt-get -qq update >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-install-recommends \
-            make pkg-config gperf xz-utils rsync >/dev/null
+            make pkg-config gperf xz-utils rsync autoconf automake libtool >/dev/null
         mkdir -p /src /sysroot && cd /src
         tar -xzf /sdk.tar.gz -C /src --wildcards "*/musl-1.2.5.sdk/$SDKARCH/*"
         cp -a /src/*/*/swift-linux-musl/musl-1.2.5.sdk/$SDKARCH/. /sysroot/
@@ -110,7 +110,8 @@ docker run --rm --cpus "${CPUS:-8}" --memory "${MEMORY:-6g}" \
             --without-zstd --without-lz4 --without-openssl --without-xml2 --without-expat --without-libb2 --without-mbedtls \
             --without-nettle --without-cng --without-iconv --disable-acl --disable-xattr >/dev/null && make -s -j8 install >/dev/null)
         tar -xf /in/$LIBSECCOMP.tar.gz && (cd $LIBSECCOMP && ./configure -q "${host[@]}" --disable-python >/dev/null && make -s -j8 install >/dev/null)
-        tar -xf /in/$LIBCAPNG.tar.gz && (cd $LIBCAPNG && ./configure -q "${host[@]}" \
+        # libcap-ng 1.0 ships no generated configure: its own autogen.sh makes one.
+        tar -xf /in/$LIBCAPNG.tar.gz && (cd $LIBCAPNG && { ./autogen.sh >autogen.log 2>&1 || { cat autogen.log >&2; exit 1; }; } && ./configure -q "${host[@]}" \
             --without-python3 >/dev/null && make -s -j8 -C src install >/dev/null \
             && install -m 644 src/cap-ng.h /out/include/)
         rm -rf /out/bin /out/share /out/lib/pkgconfig /out/lib/*.la /out/lib/cmake'

@@ -11,7 +11,7 @@ Website: <https://gleicon.github.io/pratico/> · License: MIT
 ## Requirements
 
 - Apple silicon Mac, macOS 26
-- Nothing else. The app carries the Linux kernel (6.18.63 LTS, built by pratico) and init
+- Nothing else. The app carries the Linux kernel (6.18.67 LTS, built by pratico) and init
   (`vminitd`) its VMs boot.
 
 ## Install
@@ -294,7 +294,7 @@ Requirements, acceptance criteria, and design decisions: [SPEC.md](SPEC.md).
 
 - [apple/containerization](https://github.com/apple/containerization) (Apache-2.0) and
   its Swift package dependencies are linked into the daemon and shim.
-- The guest kernel is Linux 6.18.63 (GPL-2.0), built by pratico from the unmodified
+- The guest kernel is Linux 6.18.67 (GPL-2.0), built by pratico from the unmodified
   kernel.org source with apple/containerization's configuration plus
   [pratico's additions](vm/kernel/config-pratico); how: [docs/vm.md](docs/vm.md#kernel).
   Its configuration ships in the app, next to the kernel.
