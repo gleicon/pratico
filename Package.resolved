@@ -186,8 +186,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-ssh.git",
       "state" : {
-        "revision" : "86d7e386aeb814d63671713c5f4752b85f2de766",
-        "version" : "0.15.3"
+        "revision" : "787f7de9f6b952338cb4af7378fe12ad111c1804",
+        "version" : "0.15.4"
       }
     },
     {
