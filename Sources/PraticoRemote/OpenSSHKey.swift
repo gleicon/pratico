@@ -4,8 +4,8 @@ import NIOSSH
 
 /// A private key file as `ssh-keygen` writes it (`openssh-key-v1`), ed25519 or ECDSA, read
 /// for pratico's own SSH. swift-nio-ssh reads no key files (apple/swift-nio-ssh#94) and signs
-/// with no agent (#189, #230): until it does, a key with a passphrase, or one that lives only
-/// in an agent, is refused with that reason. PKCS#8 and SEC1 ECDSA files are read too.
+/// with no agent (#189, #230), so a key with a passphrase, or one that lives only in an
+/// agent, is refused with that reason. PKCS#8 and SEC1 ECDSA files are read too.
 public enum OpenSSHKey {
     public struct Unreadable: Error, CustomStringConvertible {
         public let description: String
@@ -20,7 +20,7 @@ public enum OpenSSHKey {
 
     public static func parse(_ text: String, name: String) throws -> NIOSSHPrivateKey {
         if text.contains("-----BEGIN OPENSSH PRIVATE KEY-----") { return try parseOpenSSH(text, name: name) }
-        if text.contains("ENCRYPTED") { throw Unreadable(description: "\(name) has a passphrase, which pratico cannot use until swift-nio-ssh supports ssh-agent") }
+        if text.contains("ENCRYPTED") { throw Unreadable(description: "\(name) has a passphrase; pratico's SSH signs only with key files that have none") }
         if let k = try? P256.Signing.PrivateKey(pemRepresentation: text) { return NIOSSHPrivateKey(p256Key: k) }
         if let k = try? P384.Signing.PrivateKey(pemRepresentation: text) { return NIOSSHPrivateKey(p384Key: k) }
         if let k = try? P521.Signing.PrivateKey(pemRepresentation: text) { return NIOSSHPrivateKey(p521Key: k) }
@@ -37,7 +37,7 @@ public enum OpenSSHKey {
         _ = try r.string()  // kdf name
         _ = try r.string()  // kdf options
         guard cipher == Data("none".utf8) else {
-            throw Unreadable(description: "\(name) has a passphrase, which pratico cannot use until swift-nio-ssh supports ssh-agent")
+            throw Unreadable(description: "\(name) has a passphrase; pratico's SSH signs only with key files that have none")
         }
         guard try r.uint32() == 1 else { throw Unreadable(description: "\(name) holds more than one key") }
         _ = try r.string()  // public key
