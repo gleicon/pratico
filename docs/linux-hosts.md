@@ -77,12 +77,10 @@ them itself, over SSH, without running `ssh`:
   `UserKnownHostsFile`, and `Include`. A host reached through `ProxyJump` or
   `ProxyCommand` is not reached; `Match` blocks are not evaluated.
 - It signs with key files: ed25519 and ECDSA, without a passphrase (`~/.ssh/id_ed25519`,
-  `~/.ssh/id_ecdsa`, or the host's `IdentityFile`). Keys with a passphrase and keys that
-  live only in an agent (1Password, Secretive, the macOS keychain) need ssh-agent
-  support, which pratico adds when the SSH library it uses has it
-  ([swift-nio-ssh#230](https://github.com/apple/swift-nio-ssh/issues/230)); until then the
-  host shows why it was not reached, and the docker CLI, which runs your `ssh`, still
-  works there.
+  `~/.ssh/id_ecdsa`, or the host's `IdentityFile`). It does not use ssh-agent, so keys
+  with a passphrase and keys that live only in an agent (1Password, Secretive, the macOS
+  keychain) are not used: the host shows why it was not reached. The docker CLI runs your
+  `ssh`, agent included, and still works with that host.
 - The host's key must already be in `known_hosts`: pratico never trusts a key on first
   use. Connect once with `ssh` to check and trust it. A changed or revoked key is refused.
 

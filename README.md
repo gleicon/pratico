@@ -72,11 +72,33 @@ or with `DOCKER_HOST=unix://$HOME/.pratico/docker.sock`. Tools hard-wired to
 **Use /var/run/docker.sock…** shows the `sudo` commands. Pratico itself never asks for
 root.
 
+Compose needs nothing more: `docker compose up -d`. Builds run BuildKit in its own VM
+through buildx, set up once ([builds](docs/build.md)):
+
+```sh
+brew install docker-buildx
+docker buildx create --name pratico-build --driver docker-container --driver-opt default-load=true
+echo 'export BUILDX_BUILDER=pratico-build' >> ~/.zshrc
+```
+
+Images are scanned only by scanners you install ([image scanning](#image-scanning)):
+
+```sh
+brew install osv-scanner grype trivy syft
+```
+
 Images move to and from Apple's `container` tool as OCI archives:
 
 ```sh
 container image save myapp:dev -o myapp.tar && docker load -i myapp.tar
 docker save myapp:dev -o myapp.tar && container image load -i myapp.tar
+```
+
+Limit where a container connects ([egress](docs/egress.md)), or turn on the MCP server
+for coding agents ([agents](docs/agents.md)):
+
+```sh
+docker run --label dev.pratico.egress.allow=pypi.org,files.pythonhosted.org python:3.13-slim pip install requests
 ```
 
 ## How it works
@@ -163,8 +185,9 @@ Limits:
 
 ## Image scanning
 
-Each pulled or loaded image is scanned in the background, and again daily, with every
-scanner found in Homebrew or Go paths:
+Each pulled, loaded, built, or committed image is scanned in the background, and again
+daily, with every scanner found in Homebrew or Go paths. With none installed, images are
+not scanned and nothing is blocked:
 
 | Tool | Source | Matching |
 |---|---|---|
@@ -180,7 +203,8 @@ the scanners that reported it.
 
 - `scan_block` sets what blocks an image: `off`, `malware`, `kev` (default), or
   `critical`. A blocked image's containers are stopped and cannot start; a notification
-  says why.
+  says why. A container started before its image's scan finishes runs until the verdict
+  blocks it; the MCP `image_check` tool waits for the scan.
 - Scan Results (menubar) lists findings per image with severity, CVSS, EPSS, KEV and
   malware flags, fixed versions, and the reporting scanners. It exports SBOMs and offers
   **Allow This Image…**, which adds the image ID to `scan_allow` and unblocks it.
@@ -263,7 +287,8 @@ keeps comments. Unknown keys stop the daemon with the key and line named.
 
 ## Build and test
 
-Requires Xcode 26 (Swift 6.2).
+Requires Xcode 26 (Swift 6.2 or later). `make assets` and the Linux builds run in a
+running pratico's VMs.
 
 ```sh
 make assets          # kernel and vminitd, pinned and verified, cached in .cache/assets
@@ -277,8 +302,9 @@ make e2e             # Docker API against a throwaway daemon, real docker CLI
 make e2e-embedded    # runtime: shims, guest agent, pratico-net, volumes, snapshots
 make e2e-tools       # real tools: Testcontainers (Go), Compose with postgres (needs Go)
 make e2e-testhost    # Linux host: install, use, upgrade, uninstall in a nested KVM test host
-make linux-dist      # dist/pratico-<version>-linux-arm64.tar.gz
-make bench           # AC-44..49: latency, memory, connection limits, CLI versions
+make e2e-worker WORKER=user@host WORKER_KEY=key LINUX_ARCH=x86_64   # the same on a real host
+make linux-dist      # dist/pratico-<version>-linux-arm64.tar.gz (LINUX_ARCH=x86_64 for x86_64)
+make bench           # start latency, memory, connection limits, CLI versions
 ```
 
 The e2e suites use `/opt/homebrew/bin/docker` (`DOCKER=` to override), an isolated

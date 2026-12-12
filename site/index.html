@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pratico — local container management for the Mac</title>
-<meta name="description" content="Pratico is your local container manager for Apple silicon Macs: compatible with the tools you have, OCI images, and Apple container, with every workload isolated in its own VM and every image scanned the moment you pull it.">
+<title>pratico — Docker API on macOS, one VM per container</title>
+<meta name="description" content="pratico serves the Docker Engine API on Apple silicon Macs and runs each container in its own VM on Virtualization.framework. It scans pulled images with the scanners you install and records every connection a container makes.">
 <meta property="og:title" content="pratico">
-<meta property="og:description" content="Local container management for the Mac: compatible with the tools you have, every workload isolated in its own VM, every image scanned.">
+<meta property="og:description" content="Docker Engine API on Apple silicon Macs, one VM per container, image scanning, connection records.">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Crect x='8' y='8' width='7' height='7' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='8' width='7' height='7' rx='1.5' fill='%23fff'/%3E%3Crect x='8' y='17' width='7' height='7' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='17' width='7' height='7' rx='1.5' fill='%232563eb'/%3E%3C/svg%3E">
@@ -21,7 +21,7 @@
     --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
     --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 5rem;
     --wide: 68rem;
-    --measure: 62ch;
+    --measure: 66ch;
     --radius: 12px;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -66,86 +66,72 @@
   .mark { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); font-weight: 650; font-size: var(--step-1); letter-spacing: -0.01em; }
   .mark:hover { text-decoration: none; }
   .mark svg { width: 24px; height: 24px; }
-  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-5); margin: 0; padding: 0; font-size: var(--step--1); }
+  nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; font-size: var(--step--1); }
   nav a { color: var(--muted); }
   nav a:hover { color: var(--text); text-decoration: none; }
 
-  .hero { padding: var(--space-8) 0 var(--space-6); text-align: center; }
-  .hero h1 { font-size: var(--step-4); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; margin: 0 auto var(--space-5); max-width: 20ch; }
-  .hero .lede { font-size: var(--step-1); color: var(--muted); max-width: 54ch; margin: 0 auto var(--space-6); }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+  .hero { padding: var(--space-8) 0 var(--space-7); }
+  .hero h1 { font-size: var(--step-4); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 var(--space-5); max-width: 22ch; }
+  .hero .lede { font-size: var(--step-1); color: var(--muted); max-width: var(--measure); margin: 0 0 var(--space-6); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .btn { display: inline-flex; align-items: center; padding: 0.7rem 1.25rem; border-radius: 999px; font-weight: 600; font-size: var(--step--1); border: 1px solid var(--line); color: var(--text); }
   .btn:hover { text-decoration: none; border-color: var(--muted); }
   .btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
   .btn.primary:hover { opacity: 0.88; }
   .fine { font-size: var(--step--1); color: var(--muted); margin-top: var(--space-4); }
 
-  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6) 0 var(--space-8); }
-  .pillar { background: var(--bg-soft); border-radius: var(--radius); padding: var(--space-6); text-align: left; }
-  .kicker { font-size: var(--step--1); font-weight: 600; color: var(--accent-text); margin: 0 0 var(--space-2); }
-  .pillar h2 { font-size: var(--step-2); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 var(--space-3); }
-  .pillar p:last-child { color: var(--muted); margin: 0; }
-
   section { padding: var(--space-8) 0; border-top: 1px solid var(--line); }
-  .head { max-width: var(--measure); margin-bottom: var(--space-7); }
-  .shot { margin: 0 auto var(--space-7); }
-  .shot img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-  .shot figcaption { color: var(--muted); font-size: var(--step--1); margin-top: var(--space-3); text-align: center; }
-  .hero .shot { max-width: 50rem; margin-top: var(--space-7); margin-bottom: 0; }
+  .head { max-width: var(--measure); margin-bottom: var(--space-6); }
   .head h2 { font-size: var(--step-3); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 var(--space-3); }
-  .head p:last-child { color: var(--muted); font-size: var(--step-1); margin: 0; }
+  .head p:last-child { color: var(--muted); margin: 0; }
   h3 { font-size: var(--step-1); letter-spacing: -0.01em; margin: 0 0 var(--space-2); }
+  .shot { margin: var(--space-7) 0 0; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+  .shot figcaption { color: var(--muted); font-size: var(--step--1); margin-top: var(--space-3); }
+  .hero .shot { max-width: 50rem; }
 
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-6) var(--space-7); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-6) var(--space-7); }
   .cols p { color: var(--muted); margin: 0; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
-  .two .head { margin-bottom: 0; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6) var(--space-7); align-items: start; }
   .spaced { margin-top: var(--space-7); }
+  .steps { display: grid; gap: var(--space-6); max-width: 46rem; }
+  .steps p { color: var(--muted); }
 
   code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
-  .code { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); overflow-x: auto; }
+  .code { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); overflow-x: auto; margin: 0 0 var(--space-4); }
   .code pre { margin: 0; font: var(--step--1)/1.75 var(--mono); }
   .code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
   .code .p { color: var(--muted); user-select: none; }
   .copy { position: absolute; top: var(--space-3); right: var(--space-3); font: 600 0.75rem/1 var(--font); background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.6rem; cursor: pointer; }
   .copy:hover { color: var(--text); }
 
-  .scanners { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-7); padding: 0; list-style: none; }
-  .scanners li { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
-  .scanners h3 { margin-bottom: var(--space-1); }
-  .scanners .who { font-size: var(--step--1); color: var(--muted); margin: 0 0 var(--space-3); }
-  .scanners p:last-child { margin: 0; color: var(--muted); font-size: var(--step--1); }
-
-  .outcomes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
-  .outcomes li { color: var(--muted); padding-left: var(--space-4); border-left: 2px solid var(--line); }
-  .outcomes li.stop { border-left-color: #dc2626; }
-  .outcomes li.warn { border-left-color: #d97706; }
-
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-5); margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-5); margin: 0 0 var(--space-7); }
   .stats div { border-left: 2px solid var(--accent); padding-left: var(--space-4); }
   .stats dt { font-size: var(--step--1); color: var(--muted); }
   .stats dd { margin: var(--space-1) 0 0; font-size: var(--step-2); font-weight: 650; letter-spacing: -0.02em; }
 
-  .install ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); max-width: 44rem; }
-  .install li p { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--step--1); margin: 0 0 var(--space-4); }
+  th, td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; }
+  td { color: var(--muted); }
+  .table { overflow-x: auto; }
+
+  ul.plain { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+  ul.plain li { margin-bottom: var(--space-2); }
 
   footer { border-top: 1px solid var(--line); padding: var(--space-6) 0 var(--space-7); font-size: var(--step--1); color: var(--muted); }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); }
   footer p { margin: 0; }
+  .tm { font-size: 0.75rem; color: var(--muted); }
 
   @media (max-width: 52rem) {
-    .pillars, .two, .claims { grid-template-columns: minmax(0, 1fr); }
-    .hero { padding-top: var(--space-7); text-align: left; }
-    .hero h1, .hero .lede { margin-left: 0; }
-    .actions { justify-content: flex-start; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding-top: var(--space-7); }
     section { padding: var(--space-7) 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
     a, .btn, .copy { transition: color 0.15s, border-color 0.15s, opacity 0.15s; }
   }
-  .claims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-7); margin-bottom: var(--space-7); }
-  .claims p { color: var(--muted); margin: 0; }
-  .tm { font-size: 0.75rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -159,12 +145,13 @@
     </a>
     <nav aria-label="Sections">
       <ul>
-        <li><a href="#why">Isolation</a></li>
-        <li><a href="#compatible">Compatible</a></li>
-        <li><a href="#network">Networking</a></li>
-        <li><a href="#protect">Security</a></li>
-        <li><a href="#agents">Agents</a></li>
         <li><a href="#install">Install</a></li>
+        <li><a href="#use">Use</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#linux">Linux hosts</a></li>
+        <li><a href="#agents">Agents</a></li>
+        <li><a href="#limits">Limits</a></li>
         <li><a href="https://github.com/gleicon/pratico/tree/main/docs">Docs</a></li>
         <li><a href="https://github.com/gleicon/pratico">GitHub</a></li>
       </ul>
@@ -175,230 +162,238 @@
 <main id="main">
   <div class="hero">
     <div class="wrap">
-      <h1>Your local container manager.</h1>
-      <p class="lede">Pratico runs containers on your Mac with the tools you already have, and gives you a new way to work: every workload isolated in its own virtual machine, every image scanned the moment it arrives.</p>
+      <h1>Docker API on macOS, one VM per container.</h1>
+      <p class="lede">pratico serves the Docker Engine API on a Unix socket and runs each container in its own Linux VM on Virtualization.framework. It scans pulled images with the open source scanners you install, records every connection a container makes, and can refuse destinations by threat feed or allowlist. Use it with <code>docker</code>, <code>docker compose</code>, Testcontainers, or any other Docker API client. pratico has no CLI of its own; a menubar app controls it.</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/gleicon/pratico/releases/latest">Download for macOS</a>
-        <a class="btn" href="https://github.com/gleicon/pratico">View source</a>
+        <a class="btn" href="https://github.com/gleicon/pratico">Source</a>
       </div>
-      <p class="fine">Apple silicon · macOS 26 · Free and open source (MIT)</p>
+      <p class="fine">Apple silicon · macOS 26 · MIT license · Linux servers with KVM: arm64 and x86_64</p>
       <figure class="shot">
-        <img src="img/menu-alerts.png" width="1594" height="946" alt="Pratico's menubar menu with its Alerts submenu open: a container reachable from other machines on port 8080, and pulled images with findings.">
-        <figcaption>The menubar: containers, alerts, disk, scanners, threat feeds, scan results, and connections.</figcaption>
+        <img src="img/menu-alerts.png" width="1594" height="946" alt="pratico's menubar menu with its Alerts submenu open: a container reachable from other machines on port 8080, and pulled images with findings.">
+        <figcaption>The menubar menu: containers, alerts, disk use, scanners, threat feeds, scan results, connections.</figcaption>
       </figure>
-    </div>
-    <div class="wrap">
-      <div class="pillars">
-        <div class="pillar">
-          <p class="kicker">Compatible</p>
-          <h2>Keep your tools</h2>
-          <p>Docker-compatible clients, OCI images from any registry, and images you move to and from Apple's <code>container</code>.</p>
-        </div>
-        <div class="pillar">
-          <p class="kicker">Isolated</p>
-          <h2>One VM per workload</h2>
-          <p>Each container gets its own kernel, its own memory, and its own network card. What happens in one stays there.</p>
-        </div>
-        <div class="pillar">
-          <p class="kicker">Protected</p>
-          <h2>Scanned on arrival</h2>
-          <p>Open source scanners check each image and the dependencies inside it as you pull it, long before a build or CI would.</p>
-        </div>
-      </div>
     </div>
   </div>
 
-  <section id="why" aria-labelledby="why-h">
+  <section id="install" aria-labelledby="install-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">One VM per workload</p>
-        <h2 id="why-h">Real isolation, at the cost of a container</h2>
-        <p>A shared VM looks lighter on paper, but it runs all day whether you use it or not, and every container in it shares one kernel. Pratico starts a small VM only for what you run, in well under a second, and gives everything back when it stops.</p>
+        <h2 id="install-h">Install</h2>
       </div>
-      <dl class="stats">
-        <div><dt>Start a container</dt><dd>≈ 240 ms</dd></div>
-        <div><dt>With nothing running</dt><dd>0 VMs</dd></div>
-        <div><dt>Memory per idle container</dt><dd>≈ 320 MB</dd></div>
-        <div><dt>Daemon, 16 containers running</dt><dd>31 MB</dd></div>
-      </dl>
-      <div class="claims spaced">
-        <div><h3>Pay only for what runs</h3><p>No background VM holding gigabytes while you work on something else. Stop a container and its VM ends, with all of its memory back on your Mac.</p></div>
-        <div><h3>One workload cannot reach another</h3><p>No shared kernel, no shared process table, no files in common unless you share a volume. A crash, a runaway process, or a breakout stays in its own VM.</p></div>
-        <div><h3>Limits the hypervisor enforces</h3><p>Memory and CPU limits are the size of each VM, set by macOS, not settings inside a kernel every container shares. <code>docker update</code> tightens or loosens them while the container runs, up to the size its VM booted with.</p></div>
-        <div><h3>Fast where you feel it</h3><p>CPU runs natively on Apple silicon, each root file system is its own disk image, and control calls answer in under 3 ms with 100 containers.</p></div>
-        <div><h3>A VM you can rebuild</h3><p>The guest kernel and init are built by Pratico from pinned sources, and two builds give the same bytes, so the ones in the app can be checked against the source.</p></div>
-        <div><h3>Syscalls filtered, as on Docker</h3><p>Every container runs Docker's default seccomp profile, or yours, compiled by Pratico and installed inside its VM.</p></div>
-        <div><h3>A record of what ran</h3><p>Every program a container starts, with its arguments, every exit, and which process opened each connection and the host it reached, recorded inside its VM and kept after it stops. Each program is marked when it did not come with the image: downloaded, built, or changed in the container.</p></div>
+      <div class="steps">
+        <div>
+          <h3>1. Install the app</h3>
+          <p>With Homebrew:</p>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>brew trust gleicon/pratico
+brew install --cask gleicon/pratico/pratico</code></pre></div>
+          <p>Or download <code>Pratico-&lt;version&gt;.dmg</code> from the <a href="https://github.com/gleicon/pratico/releases/latest">releases</a> and drag Pratico to Applications. Each DMG has a <code>.sha256</code> beside it.</p>
+        </div>
+        <div>
+          <h3>2. Approve the first launch</h3>
+          <p>The app is not notarized by Apple yet, so macOS stops the first launch. Open Pratico, click <strong>Done</strong>, then click <strong>Open Anyway</strong> in System Settings › Privacy &amp; Security. Or, before opening a downloaded DMG, remove its quarantine:</p>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>xattr -d com.apple.quarantine ~/Downloads/Pratico-*.dmg</code></pre></div>
+        </div>
+        <div>
+          <h3>3. Start the daemon</h3>
+          <p>Open Pratico and start the daemon from the menubar. It listens on <code>~/.pratico/docker.sock</code>, runs as your user, and starts at login (<code>start_at_login</code>). It never asks for root.</p>
+        </div>
+        <div>
+          <h3>4. Install scanners (optional)</h3>
+          <p>pratico scans images with the scanners it finds in Homebrew or Go paths. Without any, images are not scanned. The menubar's <strong>Scanners</strong> menu shows what is missing and the command for it:</p>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>brew install osv-scanner grype trivy syft</code></pre></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="compatible" aria-labelledby="compatible-h">
-    <div class="wrap two">
-      <div class="head">
-        <p class="kicker">Compatible</p>
-        <h2 id="compatible-h">Your tools, OCI images, and Apple container</h2>
-        <p>Pratico speaks the Docker-compatible API on a socket in your home folder, runs standard OCI images from any registry, and is built on Apple's open source <a href="https://github.com/apple/containerization">containerization</a> framework, the same foundation as Apple's <code>container</code> tool.</p>
-      </div>
-      <div class="code" role="region" aria-label="Moving an image between Apple container and pratico">
-<pre><code><span class="p"># From Apple's container to pratico</span>
-<span class="p">$</span> container image save myapp:dev -o myapp.tar
-<span class="p">$</span> docker load -i myapp.tar
-<span class="p">$</span> docker run --rm myapp:dev
-
-<span class="p"># And back</span>
-<span class="p">$</span> docker save myapp:dev -o myapp.tar
-<span class="p">$</span> container image load -i myapp.tar
-<span class="p">$</span> container run --rm myapp:dev</code></pre>
-      </div>
-    </div>
-    <div class="wrap spaced">
-      <div class="cols">
-        <div><h3>Side by side with Apple container</h3><p>Both run on the same Mac at the same time, each with its own image store. Move images between them as OCI archives, both ways.</p></div>
-        <div><h3>Clients you already use</h3><p>Command-line clients and Compose files that speak the Docker-compatible API work unchanged, from version 25 on: <code>run</code>, <code>exec -it</code>, <code>logs -f</code>, <code>build</code> (BuildKit in its own VM), buildpacks' <code>pack build</code>, <code>save</code>, <code>load</code>, <code>commit</code>, <code>diff</code>, <code>export</code>, and <code>cp</code> with running or stopped containers. Options you pass are applied, from restart policies and CPU limits to capabilities; one a VM cannot honor is refused with a clear error, never ignored.</p></div>
-        <div><h3>OCI images, any registry</h3><p>Pull and push standard OCI images, with your registry logins and private certificate authorities.</p></div>
-        <div><h3>Your test and dev stacks</h3><p>Testcontainers and Compose stacks run as they do on Linux: postgres, mysql, redis, and mongo on their default volumes, which are real Linux disks, and test frameworks that mount the API socket reach pratico.</p></div>
-        <div><h3>Your own Linux server too</h3><p>On an arm64 or x86_64 Linux server with KVM, <code>sudo pratico-daemon install</code> sets pratico up as a systemd service under a user of its own, with no root and no capability on the host. Your Mac's docker CLI drives it over SSH, <code>docker -H ssh://</code>, one VM per container as on the Mac, and nothing from Docker on the server. The menubar switches the docker CLI between hosts and shows each one's containers and alerts; when one cannot be reached, it says why and gives the commands that fix it. <a href="https://github.com/gleicon/pratico/blob/main/docs/linux-hosts.md">What it needs and changes</a>.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="network" aria-labelledby="network-h">
+  <section id="use" aria-labelledby="use-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Each workload in its own VM</p>
-        <h2 id="network-h">Networking that stays outside the workload</h2>
-        <p>Every VM gets one virtual network card, plugged into pratico-net: a switch that runs on your Mac, outside every container. Each network a container joins is another address on that card, with its own MAC as the network sees it, and no limit on how many. The switch decides what each address may reach, and the rules live there, where no container can change them.</p>
+        <h2 id="use-h">Use</h2>
+        <p>Point the docker CLI at pratico with a context. Every command after that is a normal docker command.</p>
       </div>
-      <div class="cols">
-        <div><h3>Networks that really separate</h3><p>Containers on different networks cannot exchange a single packet. Compose projects get their own private networks, and an <code>internal</code> network never routes out, whatever runs inside.</p></div>
-        <div><h3>Names, not addresses</h3><p>Each network answers DNS for its containers and aliases, and passes other names to your Mac's resolver.</p></div>
-        <div><h3>Ports you can see</h3><p>Published ports are opened on your Mac by pratico. The menubar warns when one is reachable from your network, not only from this Mac.</p></div>
-        <div><h3>Disconnect means disconnected</h3><p>Taking a running container off a network cuts that address at the switch. Nothing inside the VM can bring it back.</p></div>
-        <div><h3>Every connection, and who made it</h3><p>The Connections window lists where each container connected, the process inside it that opened each connection, and what pratico refused and why.</p></div>
-      </div>
-      <figure class="shot spaced">
-        <img src="img/connections.png" width="1920" height="1064" loading="lazy" alt="Pratico's Connections window: two containers' connections with the process behind each, pip and python3 in one, curl in the other, and two refused by the container's egress allowlist, with the reason shown below.">
-        <figcaption>Connections: each destination, the process that reached it, and the refusals with their reason.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="protect" aria-labelledby="protect-h">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Security in the AI era</p>
-        <h2 id="protect-h">Don't wait for the build or CI to scan</h2>
-        <p>Agents, scripts, and copied commands pull and run images in seconds. Pratico scans each image, and the dependencies inside it, the moment it reaches your Mac, then again every day as new flaws are published. Malware and actively exploited flaws are stopped before they run. Containers' connections are checked too: botnet servers, malware hosts, and hijacked networks from abuse.ch and Spamhaus are refused, on your Mac, outside the container's reach.</p>
-      </div>
-      <figure class="shot">
-        <img src="img/scan-results.png" width="1874" height="1122" loading="lazy" alt="Pratico's Scan Results window for nginx:latest: findings by severity, the scanners that found each one, and the odds each is exploited.">
-        <figcaption>Scan Results: every pulled image, its findings, which scanner found them, and how likely each is to be exploited.</figcaption>
-      </figure>
-      <ul class="scanners">
-        <li>
-          <h3><a href="https://google.github.io/osv-scanner/">osv-scanner</a></h3>
-          <p class="who">Google · Apache 2.0</p>
-          <p>Checks system and language packages against <a href="https://osv.dev">OSV.dev</a>, the open vulnerability database, malicious package reports included.</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/anchore/grype">grype</a></h3>
-          <p class="who">Anchore · Apache 2.0</p>
-          <p>Matches the image's packages against its own vulnerability database, downloaded to your Mac.</p>
-        </li>
-        <li>
-          <h3><a href="https://trivy.dev">trivy</a></h3>
-          <p class="who">Aqua Security · Apache 2.0</p>
-          <p>A second, independent database and package detection, so one scanner's blind spot is not yours.</p>
-        </li>
-        <li>
-          <h3><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> and <a href="https://www.first.org/epss/">EPSS</a></h3>
-          <p class="who">U.S. CISA · FIRST · public data</p>
-          <p>KEV flags the flaws attackers exploit today; EPSS scores how likely each CVE is to be exploited next, so the urgent ones come first.</p>
-        </li>
-      </ul>
       <div class="two">
         <div>
-          <h3>What happens with the results</h3>
-          <ul class="outcomes">
-            <li class="stop"><strong>Malware or an exploited flaw.</strong> The image is blocked, its containers stop, and a notification says why. One click in Scan Results allows an image you trust, after showing what was found.</li>
-            <li class="warn"><strong>Critical or high findings.</strong> The menubar shield changes, and Scan Results lists each one, which scanner found it, and the versions that fix it.</li>
-            <li><strong>Medium and low.</strong> Listed, never in your way. You choose what blocks in Settings.</li>
-          </ul>
-          <p class="fine">With <a href="https://github.com/anchore/syft">syft</a> (Anchore, Apache 2.0) installed, each image also gets an SBOM, exported from Scan Results as SPDX or CycloneDX. The Scanners menu gives the one Homebrew command that installs them. grype and trivy match on your Mac; osv-scanner sends package names and versions to the OSV.dev API. Image contents never leave your Mac.</p>
+          <h3>Containers and Compose</h3>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>docker context create pratico --docker host=unix://$HOME/.pratico/docker.sock
+docker context use pratico
+docker run --rm alpine echo hello
+docker compose up -d</code></pre></div>
+          <p class="fine">Clients that read <code>DOCKER_HOST</code> work with <code>DOCKER_HOST=unix://$HOME/.pratico/docker.sock</code>. Tools hard-wired to <code>/var/run/docker.sock</code> need a link there: the menubar's <strong>Use /var/run/docker.sock…</strong> shows the <code>sudo</code> commands, which you run yourself.</p>
         </div>
         <div>
-          <h3>Bring your own scanner</h3>
-          <p class="fine" style="margin-top:0">Any program that reads an image archive and prints findings as JSON joins the others, in Scan Results and in what blocks.</p>
-          <div class="code" role="region" aria-label="Custom scanner output format">
-<pre><code>{"findings": [
-  {"id": "CVE-2024-0001",
-   "package": "openssl", "version": "3.0.1",
-   "severity": "high", "fixed": ["3.0.2"]},
-  {"id": "MAL-ACME-7",
-   "package": "evil-pkg", "version": "6.6.6",
-   "severity": "critical", "malicious": true}
-]}</code></pre>
-          </div>
+          <h3>Builds</h3>
+          <p class="fine" style="margin-top:0">BuildKit runs in its own VM through buildx. Set up the builder once:</p>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>brew install docker-buildx
+docker buildx create --name pratico-build --driver docker-container --driver-opt default-load=true
+echo 'export BUILDX_BUILDER=pratico-build' &gt;&gt; ~/.zshrc</code></pre></div>
+          <p class="fine">Then <code>docker build</code> and <code>docker compose build</code> load their results into pratico. <code>pack build</code> (buildpacks) needs no setup. <a href="https://github.com/gleicon/pratico/blob/main/docs/build.md">Builds</a>.</p>
         </div>
+        <div>
+          <h3>Images to and from Apple's <code>container</code></h3>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>container image save myapp:dev -o myapp.tar &amp;&amp; docker load -i myapp.tar
+docker save myapp:dev -o myapp.tar &amp;&amp; container image load -i myapp.tar</code></pre></div>
+          <p class="fine">Both tools can run at the same time. Each keeps its own image store; images move as OCI archives.</p>
+        </div>
+        <div>
+          <h3>Restrict a container's network access</h3>
+          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code><span class="p"># only these names resolve and connect</span>
+docker run --label dev.pratico.egress.allow=pypi.org,files.pythonhosted.org \
+  python:3.13-slim pip install requests
+
+<span class="p"># each new destination waits for Allow or Deny in the menubar</span>
+docker run --label dev.pratico.egress.ask=true alpine wget -qO- https://example.com</code></pre></div>
+          <p class="fine"><a href="https://github.com/gleicon/pratico/blob/main/docs/egress.md">Egress</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="how-h">How it works</h2>
+        <p>Each container is a VM with its own kernel, memory, and network card. A VM boots on <code>docker start</code> and ends when the container stops. With no containers running, no VMs run.</p>
+      </div>
+      <div class="code" role="region" aria-label="Architecture">
+<pre><code>docker / compose / any API client
+        │  Docker Engine API 1.55 (min 1.44) on ~/.pratico/docker.sock
+pratico-daemon ── images (OCI store), networks, volumes, scans, egress
+        │  one per container
+pratico-shim ──── owns one VM (Virtualization.framework, via apple/containerization)
+        │  vsock
+vminitd ───────── guest init and agent: processes, exec, cp, stats, healthchecks</code></pre>
+      </div>
+      <dl class="stats spaced">
+        <div><dt><code>docker run --rm alpine true</code></dt><dd>237 ms median</dd></div>
+        <div><dt>Memory per running container</dt><dd>≈ 320 MB</dd></div>
+        <div><dt>Daemon, 16 containers running</dt><dd>≈ 31 MB</dd></div>
+        <div><dt>API calls, 100 containers</dt><dd>P99 ≤ 3 ms</dd></div>
+      </dl>
+      <div class="cols">
+        <div><h3>VMs</h3><p>The guest kernel (Linux 6.18 LTS) and init are built by pratico from pinned sources, and two builds give the same bytes. A shim owns each VM and outlives the daemon, so a daemon restart or upgrade keeps containers running. <code>--cpus</code> and <code>--memory</code> are the VM's size, plus a cgroup limit inside it. <a href="https://github.com/gleicon/pratico/blob/main/docs/vm.md">VMs</a>.</p></div>
+        <div><h3>Run options</h3><p>Each <code>docker run</code> option pratico accepts is applied: cgroup limits, capabilities, seccomp profiles, restart policies, <code>--init</code>, <code>--read-only</code>. An option a VM cannot honor, such as <code>--device</code> or <code>--pid host</code>, is refused with an error. Docker's default seccomp profile is on. <a href="https://github.com/gleicon/pratico/blob/main/docs/run-options.md">Run options</a>.</p></div>
+        <div><h3>Networking</h3><p>pratico-net is a user-space Ethernet switch in the daemon, outside every VM. A VM has one card with an address and a MAC per network. Network isolation is enforced at the switch. Each network's gateway answers DNS. Published ports bind on the Mac. IPv4 only. <a href="https://github.com/gleicon/pratico/blob/main/docs/network.md">Networking</a>.</p></div>
+        <div><h3>Storage</h3><p>Each image is unpacked once into an ext4 disk image and cloned per container with APFS. Volumes are ext4 disks, so postgres, mysql, redis, and mongo run on their default volumes. Bind mounts use virtiofs. <code>docker cp</code> works on stopped containers. <a href="https://github.com/gleicon/pratico/blob/main/docs/storage.md">Storage</a>.</p></div>
+        <div><h3>Flight recorder</h3><p>BPF probes in each VM record every program started (path and arguments), every exit, and the process behind each TCP connection and UDP destination. The record is kept after the container stops. A program that did not come with the image is marked <code>FromImage: false</code>. <a href="https://github.com/gleicon/pratico/blob/main/docs/vm.md#flight-recorder">Flight recorder</a>.</p></div>
+        <div><h3>Compatibility</h3><p>Docker CLI 25 and later, Compose, buildx, buildpacks, and Testcontainers. Containers, images, networks, volumes, logs, exec, attach, cp, commit, diff, export, save, load, stats, events, prune. <a href="https://github.com/gleicon/pratico#compatibility">Full list</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="security" aria-labelledby="security-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="security-h">Image scanning and egress control</h2>
+        <p>Each pulled, loaded, built, or committed image is scanned in the background, then again daily, by every installed scanner. Findings are merged; each lists the scanners that reported it. Image contents do not leave the Mac.</p>
+      </div>
+      <div class="table">
+        <table>
+          <thead><tr><th>Scanner</th><th>Source</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://google.github.io/osv-scanner/">osv-scanner</a></th><td>Google</td><td>Sends package names and versions to the OSV.dev API; includes malicious package reports.</td></tr>
+            <tr><th><a href="https://github.com/anchore/grype">grype</a></th><td>Anchore</td><td>Matches packages against a local vulnerability database.</td></tr>
+            <tr><th><a href="https://trivy.dev">trivy</a></th><td>Aqua Security</td><td>Matches packages against its own local database.</td></tr>
+            <tr><th><a href="https://github.com/anchore/syft">syft</a></th><td>Anchore</td><td>Writes SPDX and CycloneDX SBOMs. No findings.</td></tr>
+            <tr><th><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>, <a href="https://www.first.org/epss/">EPSS</a></th><td>CISA, FIRST</td><td>Flag exploited CVEs and add exploitation probability to findings. Cached daily; only CVE IDs are sent.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two spaced">
+        <div>
+          <h3>What a finding does</h3>
+          <ul class="plain">
+            <li><code>scan_block</code> sets what blocks an image: <code>off</code>, <code>malware</code>, <code>kev</code> (the default: malware or a known exploited CVE), or <code>critical</code>.</li>
+            <li>A blocked image cannot start containers, and its running containers are stopped, with a notification. A container started before its image's scan finishes runs until the verdict blocks it.</li>
+            <li><strong>Allow This Image…</strong> in Scan Results adds the image to <code>scan_allow</code> and unblocks it.</li>
+            <li>Other findings are listed in Scan Results with severity, CVSS, EPSS, KEV, and fixed versions.</li>
+            <li>Any executable in <code>scan_custom</code> runs as a scanner: it reads an image archive and prints findings as JSON. <a href="https://github.com/gleicon/pratico#custom-scanners">Format</a>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Egress</h3>
+          <ul class="plain">
+            <li>Each connection a container makes is named from pratico's DNS answers, TLS SNI, or the HTTP <code>Host</code> header, and recorded on the Mac. Traffic is not decrypted.</li>
+            <li>Destinations listed by Feodo Tracker, SSL Blacklist, and Spamhaus DROP are refused. URLhaus and ThreatFox need a free abuse.ch key. <code>egress_block = false</code> keeps only the alerts.</li>
+            <li>The label <code>dev.pratico.egress.allow</code> limits a container to the names it lists. <code>dev.pratico.egress.ask=true</code> holds each new destination until you allow it.</li>
+            <li>Connections shows each destination, the process that opened it, and refusals with their reason.</li>
+          </ul>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="img/scan-results.png" width="1874" height="1122" loading="lazy" alt="pratico's Scan Results window for nginx:latest: findings by severity, the scanners that found each one, and each finding's EPSS score.">
+        <figcaption>Scan Results: findings per image, the scanners that reported each, EPSS and KEV.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/connections.png" width="1920" height="1064" loading="lazy" alt="pratico's Connections window: two containers' connections with the process behind each, pip and python3 in one, curl in the other, and two refused by the container's egress allowlist, with the reason shown below.">
+        <figcaption>Connections: destinations, the process that opened each, refusals and their reason.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="linux" aria-labelledby="linux-h">
+    <div class="wrap two">
+      <div class="head">
+        <h2 id="linux-h">Linux hosts</h2>
+        <p>pratico also runs on an arm64 or x86_64 Linux server with KVM and systemd, as a service under its own <code>pratico</code> user with no capabilities on the host. VMs run on Cloud Hypervisor. Your Mac's docker CLI drives it over SSH. Nothing from Docker is installed on the server.</p>
+        <p class="fine">The installer lists every file it writes and every command it runs, and asks first. The menubar's <strong>Docker Host</strong> menu switches contexts and shows each host's containers and alerts. <a href="https://github.com/gleicon/pratico/blob/main/docs/linux-hosts.md">Linux hosts</a>.</p>
+      </div>
+      <div>
+        <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code><span class="p"># on the server, &lt;arch&gt; is arm64 or x86_64</span>
+sha256sum -c pratico-&lt;version&gt;-linux-&lt;arch&gt;.tar.gz.sha256
+tar -xzf pratico-&lt;version&gt;-linux-&lt;arch&gt;.tar.gz
+sudo ./pratico-&lt;version&gt;-linux-&lt;arch&gt;/pratico-daemon install
+
+<span class="p"># on the Mac, after a new SSH login</span>
+docker context create myhost --docker host=ssh://you@host
+docker --context myhost run --rm alpine echo hello</code></pre></div>
       </div>
     </div>
   </section>
 
   <section id="agents" aria-labelledby="agents-h">
-    <div class="wrap">
+    <div class="wrap two">
       <div class="head">
-        <p class="kicker">For agents</p>
-        <h2 id="agents-h">Give your coding agent a safe place to run things</h2>
-        <p>Pratico speaks the Model Context Protocol on your Mac. Claude Code and other agents can check an image before they use it, run a command in a throwaway VM, and start the database their tests need, every image scanned, every container in its own VM.</p>
+        <h2 id="agents-h">Agents (MCP)</h2>
+        <p>pratico serves the Model Context Protocol on 127.0.0.1, off by default. Coding agents can check an image's scan verdict before using it, run a command in a throwaway VM, and start services. They can read every container and change only the ones they made.</p>
+        <p class="fine"><code>run</code> has no network unless asked, mounts folders read-only unless asked, and has a time limit. It returns the exit code, output, connections, and what ran. Requests need a bearer token, and requests from web pages are refused. <a href="https://github.com/gleicon/pratico/blob/main/docs/agents.md">Agents</a>.</p>
       </div>
-      <div class="cols">
-        <div><h3>Ask before running</h3><p>An agent asks whether an image is safe and gets the scan's verdict: blocked or not, exploited flaws, malware, and the findings that matter most.</p></div>
-        <div><h3>Throwaway by default</h3><p>A one-off command gets a new VM with no network unless asked, your folders mounted read-only unless asked, and a time limit. Nothing is left behind.</p></div>
-        <div><h3>Your containers stay yours</h3><p>Agents can see every container, and change only the ones they made.</p></div>
-        <div><h3>Know where it connects</h3><p>Every connection a container makes is named and recorded on your Mac. Pass an allowlist and an agent's code reaches only the hosts you name, or turn on ask mode and allow each new host from the menubar as it comes.</p></div>
-        <div><h3>See what it ran</h3><p>Every program an agent's command started, every exit code, and which process opened each connection, with the host it reached and whether it was refused, returned with the result.</p></div>
-        <div><h3>Off until you turn it on</h3><p>The endpoint listens on this Mac only, answers only with your token, and refuses requests a web page could make.</p></div>
+      <div>
+        <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code><span class="p"># ~/.pratico/config.toml (or Settings), then restart the daemon</span>
+mcp = true
+
+<span class="p"># Claude Code</span>
+claude mcp add --transport http pratico http://127.0.0.1:7728/mcp \
+  --header "Authorization: Bearer $(cat ~/.pratico/mcp-token)"</code></pre></div>
       </div>
     </div>
   </section>
 
-  <section id="install" class="install" aria-labelledby="install-h">
+  <section id="limits" aria-labelledby="limits-h">
     <div class="wrap">
       <div class="head">
-        <p class="kicker">Get started</p>
-        <h2 id="install-h">Install in three steps</h2>
+        <h2 id="limits-h">Limits</h2>
       </div>
-      <ol>
-        <li>
-          <h3>1. Download and open</h3>
-          <p>Get the <a href="https://github.com/gleicon/pratico/releases/latest">latest release</a> and drag Pratico to Applications. It is not notarized by Apple yet, so approve the first launch once: open Pratico, click <strong>Done</strong>, then <strong>Open Anyway</strong> in System Settings › Privacy &amp; Security. Or, before opening the download, remove its quarantine in Terminal:</p>
-          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>xattr -d com.apple.quarantine ~/Downloads/Pratico-*.dmg</code></pre></div>
-          <p class="fine">With Homebrew instead (the first launch still needs <strong>Open Anyway</strong>):</p>
-          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>brew trust gleicon/pratico
-brew install --cask gleicon/pratico/pratico</code></pre></div>
-        </li>
-        <li>
-          <h3>2. Start it from the menubar</h3>
-          <p>It listens on <code>~/.pratico/docker.sock</code> and starts at login. No root, no password.</p>
-        </li>
-        <li>
-          <h3>3. Point your client at it</h3>
-          <div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>docker context create pratico --docker host=unix://$HOME/.pratico/docker.sock
-docker context use pratico</code></pre></div>
-          <p class="fine">Or set <code>DOCKER_HOST=unix://$HOME/.pratico/docker.sock</code> for any client that reads it.</p>
-        </li>
-      </ol>
+      <ul class="plain">
+        <li>On the Mac, images need a <code>linux/arm64</code> variant. There is no x86 emulation.</li>
+        <li>IPv4 only. A container sees one interface, <code>eth0</code>, for all its networks.</li>
+        <li>A running VM cannot grow: <code>docker update</code> raises limits only up to the size the VM booted with.</li>
+        <li>A disk volume serves one running container at a time. Files on bind mounts and shared volumes are owned by the Mac user.</li>
+        <li>Host devices, host namespaces, blkio limits, and AppArmor profiles are refused.</li>
+        <li>Memory a guest has used stays allocated on the Mac until the container stops.</li>
+        <li>The app is not notarized by Apple yet.</li>
+      </ul>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><em>Prático</em>: Portuguese for the harbour pilot who guides ships through narrow channels.</p>
-    <p>MIT licensed · <a href="https://github.com/gleicon/pratico">GitHub</a></p>
-    <p class="tm">Built on <a href="https://github.com/apple/containerization">apple/containerization</a> (Apache-2.0). Guest kernel: Linux (GPL-2.0), built by pratico from the kernel.org source; guest init: built by pratico from apple/containerization's source; both reproducibly. License notices ship in the app as Acknowledgements.txt.</p>
-    <p class="tm">Docker is a registered trademark of Docker, Inc. Pratico is an independent project, not affiliated with or endorsed by Docker, Inc. or Apple Inc.</p>
+    <p><em>Prático</em>: Portuguese for a harbour pilot.</p>
+    <p>MIT license · <a href="https://github.com/gleicon/pratico">GitHub</a></p>
+    <p class="tm">Built on <a href="https://github.com/apple/containerization">apple/containerization</a> (Apache-2.0). Guest kernel: Linux (GPL-2.0), built by pratico from the kernel.org source; guest init: built by pratico from apple/containerization's source. License notices ship in the app as Acknowledgements.txt.</p>
+    <p class="tm">Docker is a registered trademark of Docker, Inc. pratico is an independent project, not affiliated with or endorsed by Docker, Inc. or Apple Inc.</p>
   </div>
 </footer>
 
