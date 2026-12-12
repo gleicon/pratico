@@ -95,10 +95,12 @@ public enum RemoteHost {
     /// One exec channel: the request written to `pratico-daemon dial-stdio`, its stdout and
     /// stderr read until the daemon closes the connection (the request says `close`).
     static func exchange(_ request: Data, on connection: Channel) async throws -> (Data, Data) {
-        let ssh = try await connection.pipeline.handler(type: NIOSSHHandler.self).get()
         let done = connection.eventLoop.makePromise(of: (Data, Data).self)
         let opened = connection.eventLoop.makePromise(of: Channel.self)
+        // The handler is not Sendable: look it up and use it on its own event loop.
         connection.eventLoop.execute {
+            let ssh: NIOSSHHandler
+            do { ssh = try connection.pipeline.syncOperations.handler(type: NIOSSHHandler.self) } catch { return opened.fail(error) }
             ssh.createChannel(opened, channelType: .session) { child, _ in
                 child.eventLoop.makeCompletedFuture {
                     try child.pipeline.syncOperations.addHandler(DialStdio(request: request, done: done))
