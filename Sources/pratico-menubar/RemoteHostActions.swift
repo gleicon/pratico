@@ -107,9 +107,9 @@ extension DaemonController {
                 text: """
                     \(summary.detail)
 
-                    pratico's SSH signs with ed25519 or ECDSA key files that have no passphrase; RSA keys, \
-                    passphrases and ssh-agent wait on swift-nio-ssh, the SSH library it uses. A key made for \
-                    this host alone keeps that exposure small. Then choose it with Choose SSH Key…, or name \
+                    pratico's SSH signs with ed25519 or ECDSA key files that have no passphrase. It does \
+                    not use RSA keys, passphrases, or ssh-agent. A key made for this host alone keeps that \
+                    exposure small. Then choose it with Choose SSH Key…, or name \
                     it in ~/.ssh/config as IdentityFile.
                     """,
                 commands: """

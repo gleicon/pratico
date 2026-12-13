@@ -147,8 +147,9 @@ switch, egress, scanning, and the flight recorder are the same code. How to inst
    swift-nio-ssh, `docker system dial-stdio` on the host, one request per channel.
    swift-nio-ssh reads no key files and signs with no agent (#94, #189, #230, PR #220), so
    pratico parses `openssh-key-v1` ed25519 and ECDSA keys itself and refuses passphrase and
-   agent-only keys with that reason; ssh-agent comes when upstream has it (decided with
-   the user: data now from key files, the agent later, no patched fork). Host keys only
+   agent-only keys with that reason. No ssh-agent support: the docker CLI uses the user's
+   `ssh` and agent, and the menubar's status needs only a key file (decided 2026-12-13;
+   revisit if users need it, no patched fork). Host keys only
    from `known_hosts`, hashed entries included, never trust on first use; `~/.ssh/config`
    for HostName, Port, User, IdentityFile, UserKnownHostsFile, Include; ProxyJump and
    ProxyCommand refused. `make e2e-testhost` runs PraticoRemote against the installed
